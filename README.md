@@ -46,3 +46,52 @@ Then ask your agent to "ICM this", "structure this for agents", or "build me a w
 - `scripts/`: optional standard-library Python 3 that a workspace copies into `_tools/`. They check that links and input paths resolve, draw a workspace (or several) as one interactive graph, generate indexes, and check quotes against their sources. An agent without a shell can skip them.
 
 MIT licensed, like the protocol it serves.
+
+## Try it in 3 minutes
+
+1. Install the skill into one of the locations in [Install](#install).
+2. Open a real folder or paste a process you want to structure.
+3. Ask: `Build an ICM pipeline for this folder. Keep it small, end each stage with a check, and show me the target tree before changing files.`
+4. Approve the target tree.
+5. Ask for the walk test before you finish.
+
+The result should follow this shape:
+
+```text
+workspace/
+├── AGENTS.md
+├── CONTEXT.md
+├── stages/
+│   ├── 01_collect/
+│   │   ├── CONTEXT.md
+│   │   └── output/
+│   └── 02_deliver/
+│       ├── CONTEXT.md
+│       └── output/
+├── _shared/
+├── _templates/
+└── _tools/
+```
+
+For a repository or existing vault, use:
+
+```text
+Restructure this folder as an ICM. Inventory and classify every file first.
+Do not move, delete, or overwrite anything until you show me the migration
+map and I approve it. Then copy to the new homes, verify, update refs, and
+run the walk test.
+```
+
+## Validate a workspace
+
+From the workspace root, copy the scripts into `_tools/` and run:
+
+```powershell
+python -I _tools/links.py
+python -I _tools/links.py --graph _meta/workspace.jsonl
+python -I _tools/viz.py _meta/workspace.jsonl -o viz.html
+python -I _tools/index.py records
+python -I _tools/quotes.py
+```
+
+`links.py` checks Markdown links and contract input paths; `quotes.py` verifies source quotations; `index.py` rebuilds shelf indexes; `viz.py` renders an interactive graph.
