@@ -46,6 +46,16 @@ class LinkScriptTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("AGENTS.md: missing.md", result.stdout)
 
+    def test_optional_template_path_is_ignored(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "AGENTS.md").write_text(
+                "# Test\n\n[questionnaire]({setup}/questionnaire.md)\n",
+                encoding="utf-8",
+            )
+            result = run_script("scripts/links.py", root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_graph_writes_root_nodes_and_edges(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -111,6 +121,21 @@ class QuoteScriptTests(unittest.TestCase):
             result = run_script("scripts/quotes.py", root)
             self.assertEqual(result.returncode, 1)
             self.assertIn("unknown source key 'interview'", result.stdout)
+
+    def test_template_quote_placeholders_are_not_checked_as_notes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            templates = root / "assets" / "templates"
+            templates.mkdir(parents=True)
+            (templates / "concept.md").write_text(
+                "# In their words\n\n"
+                '- "{verbatim line, trimmed to the clean part}" ({key} {position})\n',
+                encoding="utf-8",
+            )
+            result = run_script("scripts/quotes.py", root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("0 notes, 0 quotes checked", result.stdout)
+            self.assertNotIn("no cited quote", result.stdout)
 
 
 if __name__ == "__main__":

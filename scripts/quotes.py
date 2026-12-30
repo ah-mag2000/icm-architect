@@ -16,8 +16,9 @@ it has lines that read  Page 1, Page 2 ... ; any other source is matched anywher
 is not checked. A cut inside a quote is written ... and each piece is checked in order.
 A timed quote is accepted within one paragraph of its cited position, since a line can straddle two.
 Every bullet under an "In their words" heading must be a cited quote, and a cut must not drop a
-negation. Keep-out phrases (_meta/keep-out.txt, one per line, whole words, any case) fail anywhere
-outside sources/raw/ and _meta/, frontmatter included. --show-cuts lists what every cut drops.
+negation. Starter files under assets/templates/ are excluded from quote checks. Keep-out phrases
+(_meta/keep-out.txt, one per line, whole words, any case) fail anywhere outside sources/raw/ and
+_meta/, frontmatter included. --show-cuts lists what every cut drops.
 """
 import bisect
 import re
@@ -186,6 +187,8 @@ def main():
         text = f.read_text(encoding="utf-8-sig", errors="replace")
         if any(p.search(text) for p in keep_out):  # every file, frontmatter included
             problems.append(f"{rel}: contains a phrase from _meta/keep-out.txt")
+        if f.relative_to(root).parts[:2] == ("assets", "templates"):
+            continue
         if f.name.lower() in NOT_NOTES:
             continue
         notes += 1
